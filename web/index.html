@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RFID Shoe Pair Packing Station — Green / Red Operator HUD</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #15803d; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; text-align: center; }
+    body.alarm { background: #b91c1c; }
+    h1 { font-size: 4rem; margin: 0 0 12px; }
+    p { font-size: 1.5rem; margin: 0 0 24px; }
+    button { font-size: 1.25rem; padding: 16px 32px; border: 3px solid #fff; background: transparent; color: #fff; border-radius: 12px; cursor: pointer; font-weight: 700; }
+  </style>
+</head>
+<body id="station-screen">
+  <h1 id="status-banner">PASS — SEAL CARTON</h1>
+  <p id="status-detail">SKU KIPRUN-KD900 EU 42 — Left & Right Verified (120ms)</p>
+  <button id="toggle-sim">Simulate Size Mismatch</button>
+  <script>
+    const screen = document.getElementById("station-screen");
+    const banner = document.getElementById("status-banner");
+    const detail = document.getElementById("status-detail");
+    document.getElementById("toggle-sim").addEventListener("click", () => {
+      const alarm = screen.classList.toggle("alarm");
+      banner.textContent = alarm ? "HALT — PAIR MISMATCH" : "PASS — SEAL CARTON";
+      detail.textContent = alarm
+        ? "Size mismatch: Left EU 42 vs Right EU 43"
+        : "SKU KIPRUN-KD900 EU 42 — Left & Right Verified (120ms)";
+    });
+  </script>
+</body>
+</html>

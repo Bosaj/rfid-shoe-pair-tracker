@@ -2,7 +2,7 @@
 
 > Count left and right shoes separately with RFID so store staff see broken pairs and stock mismatches.
 
-**Status:** pre-alpha scaffold (no code yet). **Feasibility rating:** 2/10 as a new idea — commercial retail RFID products exist; value is in a small-retailer workflow.
+**Status:** active implementation (`v0.1`, `v0.2`, `v0.4` core engine in `src/rfid_shoe_tracker` & `web/index.html`; `v0.3` physical Bluetooth UHF scanner hardware pending). **Feasibility rating:** 2/10 as a new idea — commercial retail RFID products exist; value is in a small-retailer workflow.
 **Idea:** #08 in the owner's ideas backlog. **Author:** Oussama Elhadji (`@Bosaj`) <oussousselhadji@gmail.com>.
 
 ---
@@ -53,8 +53,14 @@ This repo is a **scaffold**: README + standard files, no implementation yet. If 
 ## Getting started
 
 ```bash
-# nothing to run yet — this is a scaffold.
+PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py" -v
 ```
+
+### Implemented Modules (`src/rfid_shoe_tracker/core.py` & `web/index.html`)
+- `EPCShoeTag` & `SimulatedUHFReader` — 96-bit GS1 SGTIN-inspired encoding with SKU, EU size, and Left/Right parity bit + simulated dual-antenna streams.
+- `PairCorrelationEngine` — 500ms dual-read correlation window detecting missing halves, mismatched sizes, or mismatched SKUs.
+- `PackingStationUIState` & `MismatchAudioAlert` — Glove-friendly Green Match / Red Alarm HUD state and synthesized dual-tone buzzer WAV generator.
+- `MultiLocationInventoryService` & `WMSWebhookDispatcher` — Orphan-shoe inventory balancing across aisles/stores, CSV export, and HMAC-signed WMS carton webhooks.
 
 ## 📄 License
 **Proprietary & Commercial Software License** — All Rights Reserved © 2026 Oussama Elhadji (`@Bosaj`) <[oussousselhadji@gmail.com](mailto:oussousselhadji@gmail.com)>.
