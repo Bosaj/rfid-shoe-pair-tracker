@@ -1,0 +1,481 @@
+{
+  "epcs": [
+    {
+      "sku": "RUN-100",
+      "size_eu": 42,
+      "side": "L",
+      "serial": 1000,
+      "epc": "30E8CB482A000000000003E8",
+      "decoded": {
+        "size_eu": 42,
+        "side": "L",
+        "serial": 1000
+      }
+    },
+    {
+      "sku": "RUN-100",
+      "size_eu": 42,
+      "side": "R",
+      "serial": 1001,
+      "epc": "30E8CB482A010000000003E9",
+      "decoded": {
+        "size_eu": 42,
+        "side": "R",
+        "serial": 1001
+      }
+    },
+    {
+      "sku": "TRAIL-500",
+      "size_eu": 38,
+      "side": "R",
+      "serial": 98765,
+      "epc": "3035DB1D26010000000181CD",
+      "decoded": {
+        "size_eu": 38,
+        "side": "R",
+        "serial": 98765
+      }
+    },
+    {
+      "sku": "KIDS-SCRATCH",
+      "size_eu": 15,
+      "side": "L",
+      "serial": 0,
+      "epc": "30136C570F00000000000000",
+      "decoded": {
+        "size_eu": 15,
+        "side": "L",
+        "serial": 0
+      }
+    },
+    {
+      "sku": "WALK-ZÉRO",
+      "size_eu": 55,
+      "side": "R",
+      "serial": 281474976710655,
+      "epc": "30AFD1AE3701FFFFFFFFFFFF",
+      "decoded": {
+        "size_eu": 55,
+        "side": "R",
+        "serial": 281474976710655
+      }
+    }
+  ],
+  "verdicts": {
+    "empty": {
+      "events": [],
+      "result": {
+        "status": "INCOMPLETE_YELLOW",
+        "sku": "",
+        "expected_size_eu": null,
+        "left_tag": null,
+        "right_tag": null,
+        "window_delta_ms": 0,
+        "reason": "No RFID tags detected on packing pad.",
+        "alarm_active": false
+      },
+      "banner": {
+        "status": "INCOMPLETE_YELLOW",
+        "background_hex": "#ca8a04",
+        "foreground_hex": "#111827",
+        "headline": "SCAN SECOND SHOE",
+        "detail": "No RFID tags detected on packing pad.",
+        "play_buzzer": false
+      }
+    },
+    "match": {
+      "events": [
+        {
+          "sku": "RUN-100",
+          "size_eu": 42,
+          "side": "L",
+          "serial": 1,
+          "timestamp_ms": 10000
+        },
+        {
+          "sku": "RUN-100",
+          "size_eu": 42,
+          "side": "R",
+          "serial": 2,
+          "timestamp_ms": 10180
+        }
+      ],
+      "result": {
+        "status": "MATCH_GREEN",
+        "sku": "RUN-100",
+        "expected_size_eu": 42,
+        "left_tag": {
+          "sku": "RUN-100",
+          "size_eu": 42,
+          "side": "L",
+          "serial": 1,
+          "location_id": "aisle-running-01"
+        },
+        "right_tag": {
+          "sku": "RUN-100",
+          "size_eu": 42,
+          "side": "R",
+          "serial": 2,
+          "location_id": "aisle-running-01"
+        },
+        "window_delta_ms": 180,
+        "reason": "Verified complete pair: RUN-100 EU 42 (L+R).",
+        "alarm_active": false
+      },
+      "banner": {
+        "status": "MATCH_GREEN",
+        "background_hex": "#15803d",
+        "foreground_hex": "#ffffff",
+        "headline": "PASS — SEAL CARTON",
+        "detail": "Verified complete pair: RUN-100 EU 42 (L+R).",
+        "play_buzzer": false
+      }
+    },
+    "size_mismatch": {
+      "events": [
+        {
+          "sku": "RUN-100",
+          "size_eu": 42,
+          "side": "L",
+          "serial": 1,
+          "timestamp_ms": 10000
+        },
+        {
+          "sku": "RUN-100",
+          "size_eu": 43,
+          "side": "R",
+          "serial": 2,
+          "timestamp_ms": 10100
+        }
+      ],
+      "result": {
+        "status": "MISMATCH_RED",
+        "sku": "RUN-100",
+        "expected_size_eu": 42,
+        "left_tag": {
+          "sku": "RUN-100",
+          "size_eu": 42,
+          "side": "L",
+          "serial": 1,
+          "location_id": "aisle-running-01"
+        },
+        "right_tag": {
+          "sku": "RUN-100",
+          "size_eu": 43,
+          "side": "R",
+          "serial": 2,
+          "location_id": "aisle-running-01"
+        },
+        "window_delta_ms": 100,
+        "reason": "Size mismatch: Left EU 42 vs Right EU 43.",
+        "alarm_active": true
+      },
+      "banner": {
+        "status": "MISMATCH_RED",
+        "background_hex": "#b91c1c",
+        "foreground_hex": "#ffffff",
+        "headline": "HALT — PAIR MISMATCH",
+        "detail": "Size mismatch: Left EU 42 vs Right EU 43.",
+        "play_buzzer": true
+      }
+    },
+    "sku_mismatch": {
+      "events": [
+        {
+          "sku": "RUN-100",
+          "size_eu": 42,
+          "side": "L",
+          "serial": 1,
+          "timestamp_ms": 10000
+        },
+        {
+          "sku": "TRAIL-500",
+          "size_eu": 42,
+          "side": "R",
+          "serial": 2,
+          "timestamp_ms": 10050
+        }
+      ],
+      "result": {
+        "status": "MISMATCH_RED",
+        "sku": "RUN-100",
+        "expected_size_eu": 42,
+        "left_tag": {
+          "sku": "RUN-100",
+          "size_eu": 42,
+          "side": "L",
+          "serial": 1,
+          "location_id": "aisle-running-01"
+        },
+        "right_tag": {
+          "sku": "TRAIL-500",
+          "size_eu": 42,
+          "side": "R",
+          "serial": 2,
+          "location_id": "aisle-running-01"
+        },
+        "window_delta_ms": 50,
+        "reason": "SKU mismatch: Left=RUN-100 vs Right=TRAIL-500.",
+        "alarm_active": true
+      },
+      "banner": {
+        "status": "MISMATCH_RED",
+        "background_hex": "#b91c1c",
+        "foreground_hex": "#ffffff",
+        "headline": "HALT — PAIR MISMATCH",
+        "detail": "SKU mismatch: Left=RUN-100 vs Right=TRAIL-500.",
+        "play_buzzer": true
+      }
+    },
+    "two_lefts": {
+      "events": [
+        {
+          "sku": "RUN-100",
+          "size_eu": 42,
+          "side": "L",
+          "serial": 1,
+          "timestamp_ms": 10000
+        },
+        {
+          "sku": "RUN-100",
+          "size_eu": 42,
+          "side": "L",
+          "serial": 2,
+          "timestamp_ms": 10050
+        }
+      ],
+      "result": {
+        "status": "MISMATCH_RED",
+        "sku": "RUN-100",
+        "expected_size_eu": 42,
+        "left_tag": {
+          "sku": "RUN-100",
+          "size_eu": 42,
+          "side": "L",
+          "serial": 1,
+          "location_id": "aisle-running-01"
+        },
+        "right_tag": null,
+        "window_delta_ms": 50,
+        "reason": "Invalid foot count detected: 2 Left, 0 Right.",
+        "alarm_active": true
+      },
+      "banner": {
+        "status": "MISMATCH_RED",
+        "background_hex": "#b91c1c",
+        "foreground_hex": "#ffffff",
+        "headline": "HALT — PAIR MISMATCH",
+        "detail": "Invalid foot count detected: 2 Left, 0 Right.",
+        "play_buzzer": true
+      }
+    },
+    "one_shoe": {
+      "events": [
+        {
+          "sku": "RUN-100",
+          "size_eu": 42,
+          "side": "R",
+          "serial": 2,
+          "timestamp_ms": 10000
+        }
+      ],
+      "result": {
+        "status": "MISMATCH_RED",
+        "sku": "RUN-100",
+        "expected_size_eu": 42,
+        "left_tag": null,
+        "right_tag": {
+          "sku": "RUN-100",
+          "size_eu": 42,
+          "side": "R",
+          "serial": 2,
+          "location_id": "aisle-running-01"
+        },
+        "window_delta_ms": 0,
+        "reason": "Invalid foot count detected: 0 Left, 1 Right.",
+        "alarm_active": true
+      },
+      "banner": {
+        "status": "MISMATCH_RED",
+        "background_hex": "#b91c1c",
+        "foreground_hex": "#ffffff",
+        "headline": "HALT — PAIR MISMATCH",
+        "detail": "Invalid foot count detected: 0 Left, 1 Right.",
+        "play_buzzer": true
+      }
+    },
+    "too_slow": {
+      "events": [
+        {
+          "sku": "RUN-100",
+          "size_eu": 42,
+          "side": "L",
+          "serial": 1,
+          "timestamp_ms": 10000
+        },
+        {
+          "sku": "RUN-100",
+          "size_eu": 42,
+          "side": "R",
+          "serial": 2,
+          "timestamp_ms": 10600
+        }
+      ],
+      "result": {
+        "status": "MISMATCH_RED",
+        "sku": "RUN-100",
+        "expected_size_eu": 42,
+        "left_tag": null,
+        "right_tag": null,
+        "window_delta_ms": 600,
+        "reason": "Dual reads exceeded 500ms correlation window (600ms).",
+        "alarm_active": true
+      },
+      "banner": {
+        "status": "MISMATCH_RED",
+        "background_hex": "#b91c1c",
+        "foreground_hex": "#ffffff",
+        "headline": "HALT — PAIR MISMATCH",
+        "detail": "Dual reads exceeded 500ms correlation window (600ms).",
+        "play_buzzer": true
+      }
+    },
+    "edge_500": {
+      "events": [
+        {
+          "sku": "RUN-100",
+          "size_eu": 42,
+          "side": "R",
+          "serial": 2,
+          "timestamp_ms": 10500
+        },
+        {
+          "sku": "RUN-100",
+          "size_eu": 42,
+          "side": "L",
+          "serial": 1,
+          "timestamp_ms": 10000
+        }
+      ],
+      "result": {
+        "status": "MATCH_GREEN",
+        "sku": "RUN-100",
+        "expected_size_eu": 42,
+        "left_tag": {
+          "sku": "RUN-100",
+          "size_eu": 42,
+          "side": "L",
+          "serial": 1,
+          "location_id": "aisle-running-01"
+        },
+        "right_tag": {
+          "sku": "RUN-100",
+          "size_eu": 42,
+          "side": "R",
+          "serial": 2,
+          "location_id": "aisle-running-01"
+        },
+        "window_delta_ms": 500,
+        "reason": "Verified complete pair: RUN-100 EU 42 (L+R).",
+        "alarm_active": false
+      },
+      "banner": {
+        "status": "MATCH_GREEN",
+        "background_hex": "#15803d",
+        "foreground_hex": "#ffffff",
+        "headline": "PASS — SEAL CARTON",
+        "detail": "Verified complete pair: RUN-100 EU 42 (L+R).",
+        "play_buzzer": false
+      }
+    }
+  },
+  "inventory": {
+    "tags": [
+      {
+        "location_id": "aisle-1",
+        "sku": "RUN-100",
+        "size_eu": 42,
+        "side": "L"
+      },
+      {
+        "location_id": "aisle-1",
+        "sku": "RUN-100",
+        "size_eu": 42,
+        "side": "L"
+      },
+      {
+        "location_id": "aisle-1",
+        "sku": "RUN-100",
+        "size_eu": 42,
+        "side": "R"
+      },
+      {
+        "location_id": "aisle-1",
+        "sku": "RUN-100",
+        "size_eu": 43,
+        "side": "R"
+      },
+      {
+        "location_id": "aisle-2",
+        "sku": "TRAIL-500",
+        "size_eu": 38,
+        "side": "L"
+      },
+      {
+        "location_id": "aisle-2",
+        "sku": "TRAIL-500",
+        "size_eu": 38,
+        "side": "R"
+      },
+      {
+        "location_id": "aisle-1",
+        "sku": "KIDS-SCRATCH",
+        "size_eu": 30,
+        "side": "L"
+      }
+    ],
+    "reports": [
+      {
+        "location_id": "aisle-1",
+        "sku": "KIDS-SCRATCH",
+        "size_eu": 30,
+        "left_count": 1,
+        "right_count": 0,
+        "sellable_pairs": 0,
+        "orphan_side": "L",
+        "orphan_count": 1
+      },
+      {
+        "location_id": "aisle-1",
+        "sku": "RUN-100",
+        "size_eu": 42,
+        "left_count": 2,
+        "right_count": 1,
+        "sellable_pairs": 1,
+        "orphan_side": "L",
+        "orphan_count": 1
+      },
+      {
+        "location_id": "aisle-1",
+        "sku": "RUN-100",
+        "size_eu": 43,
+        "left_count": 0,
+        "right_count": 1,
+        "sellable_pairs": 0,
+        "orphan_side": "R",
+        "orphan_count": 1
+      },
+      {
+        "location_id": "aisle-2",
+        "sku": "TRAIL-500",
+        "size_eu": 38,
+        "left_count": 1,
+        "right_count": 1,
+        "sellable_pairs": 1,
+        "orphan_side": null,
+        "orphan_count": 0
+      }
+    ],
+    "csv": "location_id,sku,size_eu,left_count,right_count,sellable_pairs,orphan_side,orphan_count\r\naisle-1,KIDS-SCRATCH,30,1,0,0,L,1\r\naisle-1,RUN-100,42,2,1,1,L,1\r\naisle-1,RUN-100,43,0,1,0,R,1\r\naisle-2,TRAIL-500,38,1,1,1,,0\r\n"
+  }
+}

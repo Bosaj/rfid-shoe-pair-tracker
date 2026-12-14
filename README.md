@@ -50,6 +50,21 @@ This repo is a **scaffold**: README + standard files, no implementation yet. If 
 
 **Ground rules:** keep this README in sync with reality as you build; prefer forking/reusing the bases above over greenfield code; write tests for anything correctness-critical; never commit secrets (see `.gitignore`); follow Conventional Commits (see `CONTRIBUTING.md`).
 
+## Live simulator
+
+**https://rfid-shoe-pair-tracker.vercel.app** — a packing-station simulator that runs in the browser (no reader, nothing sent anywhere):
+
+- **Packing station:** a box passes only if one left and one right shoe of the same model and size are read within 500 ms. Try the preset cases and turn on the buzzer.
+- **Tag lab:** make a 96-bit tag from model, size, foot and serial, or read one back. The layout is modelled on GS1 SGTIN-96 but is not a certified GS1 encoding.
+- **Shelf count:** paste `location, model, size, foot` lines to see sellable pairs and single shoes, and download the CSV report.
+
+The signed WMS webhook needs a server, so it is not on the page. The page uses `web/engine.js`, a port of the Python engine:
+
+```bash
+PYTHONPATH=src python scripts/make_fixtures.py   # regenerate tests/fixtures after editing core.py
+npm test                                         # JS engine must match the Python fixtures
+```
+
 ## Getting started
 
 ```bash
