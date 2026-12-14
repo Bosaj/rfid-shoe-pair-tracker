@@ -2,31 +2,89 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RFID Shoe Pair Packing Station — Green / Red Operator HUD</title>
-  <style>
-    body { margin: 0; font-family: system-ui, sans-serif; background: #15803d; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; text-align: center; }
-    body.alarm { background: #b91c1c; }
-    h1 { font-size: 4rem; margin: 0 0 12px; }
-    p { font-size: 1.5rem; margin: 0 0 24px; }
-    button { font-size: 1.25rem; padding: 16px 32px; border: 3px solid #fff; background: transparent; color: #fff; border-radius: 12px; cursor: pointer; font-weight: 700; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Shoe pair packing-station simulator: check that a box holds one left and one right shoe of the same model and size, and count single shoes on the shelf." />
+  <title>Shoe Pair Check · RFID packing-station simulator</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script type="module" src="app.js"></script>
 </head>
-<body id="station-screen">
-  <h1 id="status-banner">PASS — SEAL CARTON</h1>
-  <p id="status-detail">SKU KIPRUN-KD900 EU 42 — Left & Right Verified (120ms)</p>
-  <button id="toggle-sim">Simulate Size Mismatch</button>
-  <script>
-    const screen = document.getElementById("station-screen");
-    const banner = document.getElementById("status-banner");
-    const detail = document.getElementById("status-detail");
-    document.getElementById("toggle-sim").addEventListener("click", () => {
-      const alarm = screen.classList.toggle("alarm");
-      banner.textContent = alarm ? "HALT — PAIR MISMATCH" : "PASS — SEAL CARTON";
-      detail.textContent = alarm
-        ? "Size mismatch: Left EU 42 vs Right EU 43"
-        : "SKU KIPRUN-KD900 EU 42 — Left & Right Verified (120ms)";
-    });
-  </script>
+<body>
+  <header class="wrap">
+    <span class="badge">Simulator</span>
+    <h1>Shoe Pair Check</h1>
+    <p>Each shoe carries an RFID tag that says its model, EU size and foot. This page simulates the packing station and the shelf count, so you can see how the checks behave without a reader. Nothing leaves your browser.</p>
+  </header>
+  <main class="wrap">
+    <section class="card" aria-labelledby="st-h">
+      <h2 id="st-h">1. Packing station</h2>
+      <p class="muted">A box passes only if one left and one right shoe of the same model and size are read within <span id="window"></span> ms.</p>
+      <div id="screen" class="screen" role="status" aria-live="polite">
+        <div id="headline" class="headline"></div>
+        <div id="detail" class="detail"></div>
+      </div>
+      <ul id="reads" class="reads"></ul>
+      <div class="presets" role="group" aria-label="Try a case">
+        <button type="button" class="ghost" data-preset="good">Good pair</button>
+        <button type="button" class="ghost" data-preset="size">Wrong size</button>
+        <button type="button" class="ghost" data-preset="model">Wrong model</button>
+        <button type="button" class="ghost" data-preset="one">One shoe</button>
+        <button type="button" class="ghost" data-preset="slow">Too slow</button>
+      </div>
+      <div class="grid">
+        <fieldset>
+          <legend><label><input id="l-on" type="checkbox" checked /> Left shoe</label></legend>
+          <label>Model (SKU)<input id="l-sku" type="text" /></label>
+          <label>EU size<input id="l-size" type="number" min="15" max="55" /></label>
+        </fieldset>
+        <fieldset>
+          <legend><label><input id="r-on" type="checkbox" checked /> Right shoe</label></legend>
+          <label>Model (SKU)<input id="r-sku" type="text" /></label>
+          <label>EU size<input id="r-size" type="number" min="15" max="55" /></label>
+        </fieldset>
+        <fieldset>
+          <legend>Timing</legend>
+          <label>Right read after (ms)<input id="gap" type="number" min="0" step="10" /></label>
+          <label class="check"><input id="sound" type="checkbox" /> Play the buzzer</label>
+        </fieldset>
+      </div>
+      <button id="scan" type="button">Scan box</button>
+      <p id="station-error" class="warn" role="alert"></p>
+    </section>
+
+    <section class="card" aria-labelledby="tag-h">
+      <h2 id="tag-h">2. Tag lab</h2>
+      <p class="muted">The project's own 96-bit tag layout, modelled on GS1 SGTIN-96 but not a certified GS1 encoding: header, a hash of the model, EU size, foot and a 48-bit serial.</p>
+      <div class="grid">
+        <label>Model (SKU)<input id="t-sku" type="text" value="RUN-100" /></label>
+        <label>EU size<input id="t-size" type="number" min="15" max="55" value="42" /></label>
+        <label>Foot<select id="t-side"><option value="L">Left</option><option value="R">Right</option></select></label>
+        <label>Serial<input id="t-serial" type="number" min="0" value="1000" /></label>
+      </div>
+      <div class="row"><button id="encode" type="button">Make tag</button><code id="epc-out" class="out"></code></div>
+      <div class="row">
+        <label class="inline">Read a tag<input id="epc-in" type="text" maxlength="24" spellcheck="false" placeholder="24 hex characters" /></label>
+        <button id="decode" type="button" class="ghost">Read</button>
+      </div>
+      <p id="decode-out" class="out"></p>
+    </section>
+
+    <section class="card" aria-labelledby="sh-h">
+      <h2 id="sh-h">3. Shelf count</h2>
+      <p class="muted">Paste one shoe per line as <code>location, model, size, foot</code>. You get sellable pairs and single shoes for each location, model and size.</p>
+      <textarea id="shelf" rows="7" spellcheck="false" aria-labelledby="sh-h"></textarea>
+      <div class="row">
+        <button id="shelf-run" type="button">Count</button>
+        <button id="shelf-sample" type="button" class="ghost">Try a sample</button>
+        <button id="dl-csv" type="button" class="ghost" hidden>Download CSV</button>
+      </div>
+      <p id="shelf-summary" aria-live="polite"></p>
+      <table id="shelf-table" hidden>
+        <thead><tr><th>Location</th><th>Model</th><th>EU</th><th>Left</th><th>Right</th><th>Pairs</th><th>Single</th></tr></thead>
+        <tbody id="shelf-rows"></tbody>
+      </table>
+      <ul id="shelf-errors" class="warn"></ul>
+    </section>
+  </main>
+  <footer class="wrap"><p class="muted">Part of rfid-shoe-pair-tracker. A simulator only: it drives no reader hardware and sends nothing to a warehouse system. The signed WMS webhook needs a server and is not on this page.</p></footer>
 </body>
 </html>

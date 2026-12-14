@@ -1,0 +1,11 @@
+{
+  "name": "rfid-shoe-pair-tracker-web",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "description": "Packing-station simulator for rfid-shoe-pair-tracker (static site in web/).",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "license": "SEE LICENSE IN LICENSE"
+}
