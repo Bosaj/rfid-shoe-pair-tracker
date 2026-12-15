@@ -3,6 +3,9 @@
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/), versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- The simulator page is now in Arabic, French and English: a three-button language switcher, the whole page translated, right-to-left layout for Arabic, and the choice remembered on the device (`?lang=ar|fr|en` also works). Page text lives in `web/i18n.js`.
+- Station messages and engine errors are shown in the page language; the engine keeps its English reasons so it still matches Python, and `tests/web_i18n.test.mjs` checks that the English text rebuilt by the page equals the engine's reason for every case.
 
 ## [0.5.0] - 2026-12-14
 ### Added

@@ -1,4 +1,5 @@
 // Packing-station simulator: all logic runs in the page; no reader, no network.
+import { T, LANGS, errorText, explain, initialLang, saveLang } from './i18n.js';
 import { WINDOW_MS, decodeEpc, encodeEpcHex, exportCsv, parseShelfCsv, reconcileInventory, renderBanner, verifyBoxReads } from './engine.js';
 
 const $ = (id) => document.getElementById(id);
@@ -25,6 +26,13 @@ aisle-1,RUN-100,43,R
 aisle-2,TRAIL-500,38,L
 aisle-2,TRAIL-500,38,R
 aisle-2,KIDS-SCRATCH,30,L`;
+
+const store = (() => { try { return window.localStorage; } catch { return null; } })();
+let lang = initialLang(location.search, store, navigator.language);
+const t = () => T[lang];
+let lastScan = null;
+let lastDecoded = null;
+let shelfShown = false;
 
 let audio = null;
 let serial = 1000;
@@ -63,17 +71,24 @@ async function scan() {
     if ($('r-on').checked) events.push({ sku: $('r-sku').value.trim(), size_eu: Number($('r-size').value), side: 'R', serial: serial++, timestamp_ms: start + Math.max(0, Number($('gap').value) || 0) });
     const epcs = await Promise.all(events.map((e) => encodeEpcHex(e)));
     const r = verifyBoxReads(events);
-    const b = renderBanner(r);
-    const screen = $('screen');
-    screen.style.background = b.background_hex;
-    screen.style.color = b.foreground_hex;
-    $('headline').textContent = b.headline;
-    $('detail').textContent = b.detail;
-    $('reads').replaceChildren(...events.map((e, i) => el('li', {}, `${e.side === 'L' ? 'Left' : 'Right'} · ${e.sku} EU ${e.size_eu} · +${e.timestamp_ms - start} ms · `, el('code', {}, epcs[i]))));
-    beep(b.play_buzzer);
+    lastScan = { r, events, epcs, start };
+    showScan();
+    beep(renderBanner(r).play_buzzer);
   } catch (e) {
-    err.textContent = e.message;
+    err.textContent = errorText(e.message, t());
   }
+}
+
+function showScan() {
+  if (!lastScan) return;
+  const { r, events, epcs, start } = lastScan;
+  const b = renderBanner(r);
+  const screen = $('screen');
+  screen.style.background = b.background_hex;
+  screen.style.color = b.foreground_hex;
+  $('headline').textContent = t().headline[r.status];
+  $('detail').textContent = explain(r, events, WINDOW_MS, t());
+  $('reads').replaceChildren(...events.map((e, i) => el('li', {}, t().readLine(e.side, e.sku, e.size_eu, e.timestamp_ms - start), el('code', { dir: 'ltr' }, epcs[i]))));
 }
 
 function preset(name) {
@@ -93,17 +108,18 @@ async function encodeTag() {
     out.textContent = epc;
     $('epc-in').value = epc;
   } catch (e) {
-    out.textContent = e.message;
+    out.textContent = errorText(e.message, t());
   }
 }
 
 function decodeTag() {
   const out = $('decode-out');
   try {
-    const d = decodeEpc($('epc-in').value.trim());
-    out.textContent = `EU ${d.size_eu} · ${d.side === 'L' ? 'Left' : 'Right'} · serial ${d.serial}. The SKU is stored only as a hash, so it can't be read back from the tag.`;
+    lastDecoded = decodeEpc($('epc-in').value.trim());
+    out.textContent = t().decoded(lastDecoded);
   } catch (e) {
-    out.textContent = e.message;
+    lastDecoded = null;
+    out.textContent = errorText(e.message, t());
   }
 }
 
@@ -113,15 +129,16 @@ function shelf() {
   lastReports = reports;
   const total = reports.reduce((n, r) => n + r.sellable_pairs, 0);
   const orphans = reports.reduce((n, r) => n + r.orphan_count, 0);
-  $('shelf-summary').textContent = `${tags.length} shoes counted: ${total} sellable pairs and ${orphans} single shoes without a partner.`;
+  shelfShown = true;
+  $('shelf-summary').textContent = t().summary(tags.length, total, orphans);
   const rows = reports.map((r) => el('tr', { class: r.orphan_count ? 'bad' : '' },
     el('td', {}, r.location_id), el('td', {}, r.sku), el('td', {}, String(r.size_eu)),
     el('td', {}, String(r.left_count)), el('td', {}, String(r.right_count)), el('td', {}, String(r.sellable_pairs)),
-    el('td', {}, r.orphan_side ? `${r.orphan_count} ${r.orphan_side === 'L' ? 'left' : 'right'}` : '—')));
+    el('td', {}, r.orphan_side ? t().single(r.orphan_count, r.orphan_side) : '—')));
   $('shelf-rows').replaceChildren(...rows);
   $('shelf-table').hidden = !reports.length;
   $('dl-csv').hidden = !reports.length;
-  $('shelf-errors').replaceChildren(...errors.map((e) => el('li', {}, `Line ${e.line}: ${e.message}`)));
+  $('shelf-errors').replaceChildren(...errors.map((e) => el('li', {}, t().lineErr(e.line, errorText(e.message, t())))));
 }
 
 function download() {
@@ -134,8 +151,33 @@ function download() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function applyLang() {
+  const tx = t();
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.title = tx.pageTitle;
+  document.querySelectorAll('[data-t]').forEach((n) => { n.textContent = tx[n.dataset.t]; });
+  document.querySelectorAll('[data-preset]').forEach((b) => { b.textContent = tx.presets[b.dataset.preset]; });
+  $('presets').setAttribute('aria-label', tx.tryCase);
+  $('st-help').textContent = tx.stHelp(WINDOW_MS);
+  $('epc-in').placeholder = tx.hexHint;
+  $('cols').replaceChildren(...tx.cols.map((c) => el('th', {}, c)));
+  for (const b of document.querySelectorAll('#lang-group button')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+  showScan();
+  if (lastDecoded) $('decode-out').textContent = tx.decoded(lastDecoded);
+  if (shelfShown) shelf();
+}
+
 function init() {
-  $('window').textContent = String(WINDOW_MS);
+  for (const b of document.querySelectorAll('#lang-group button')) {
+    b.addEventListener('click', () => {
+      if (!LANGS.includes(b.dataset.lang)) return;
+      lang = b.dataset.lang;
+      saveLang(store, lang);
+      applyLang();
+    });
+  }
+  applyLang();
   $('scan').addEventListener('click', scan);
   document.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => preset(b.dataset.preset)));
   $('encode').addEventListener('click', encodeTag);

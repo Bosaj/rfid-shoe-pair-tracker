@@ -10,20 +10,27 @@
 </head>
 <body>
   <header class="wrap">
-    <span class="badge">Simulator</span>
-    <h1>Shoe Pair Check</h1>
-    <p>Each shoe carries an RFID tag that says its model, EU size and foot. This page simulates the packing station and the shelf count, so you can see how the checks behave without a reader. Nothing leaves your browser.</p>
+    <div class="bar">
+      <span class="badge" data-t="badge">Simulator</span>
+      <div id="lang-group" class="langs" role="group" aria-label="Language · اللغة · Langue">
+        <button type="button" class="ghost" data-lang="ar" lang="ar">العربية</button>
+        <button type="button" class="ghost" data-lang="fr" lang="fr">Français</button>
+        <button type="button" class="ghost" data-lang="en" lang="en">English</button>
+      </div>
+    </div>
+    <h1 data-t="title">Shoe Pair Check</h1>
+    <p data-t="intro">Each shoe carries an RFID tag that says its model, EU size and foot. This page simulates the packing station and the shelf count, so you can see how the checks behave without a reader. Nothing leaves your browser.</p>
   </header>
   <main class="wrap">
     <section class="card" aria-labelledby="st-h">
-      <h2 id="st-h">1. Packing station</h2>
-      <p class="muted">A box passes only if one left and one right shoe of the same model and size are read within <span id="window"></span> ms.</p>
+      <h2 id="st-h" data-t="stHead">1. Packing station</h2>
+      <p id="st-help" class="muted"></p>
       <div id="screen" class="screen" role="status" aria-live="polite">
         <div id="headline" class="headline"></div>
         <div id="detail" class="detail"></div>
       </div>
       <ul id="reads" class="reads"></ul>
-      <div class="presets" role="group" aria-label="Try a case">
+      <div class="presets" role="group" id="presets" aria-label="Try a case">
         <button type="button" class="ghost" data-preset="good">Good pair</button>
         <button type="button" class="ghost" data-preset="size">Wrong size</button>
         <button type="button" class="ghost" data-preset="model">Wrong model</button>
@@ -32,59 +39,59 @@
       </div>
       <div class="grid">
         <fieldset>
-          <legend><label><input id="l-on" type="checkbox" checked /> Left shoe</label></legend>
-          <label>Model (SKU)<input id="l-sku" type="text" /></label>
-          <label>EU size<input id="l-size" type="number" min="15" max="55" /></label>
+          <legend><label><input id="l-on" type="checkbox" checked /> <span data-t="leftShoe">Left shoe</span></label></legend>
+          <label><span data-t="sku">Model (SKU)</span><input id="l-sku" type="text" /></label>
+          <label><span data-t="size">EU size</span><input id="l-size" type="number" min="15" max="55" /></label>
         </fieldset>
         <fieldset>
-          <legend><label><input id="r-on" type="checkbox" checked /> Right shoe</label></legend>
-          <label>Model (SKU)<input id="r-sku" type="text" /></label>
-          <label>EU size<input id="r-size" type="number" min="15" max="55" /></label>
+          <legend><label><input id="r-on" type="checkbox" checked /> <span data-t="rightShoe">Right shoe</span></label></legend>
+          <label><span data-t="sku">Model (SKU)</span><input id="r-sku" type="text" /></label>
+          <label><span data-t="size">EU size</span><input id="r-size" type="number" min="15" max="55" /></label>
         </fieldset>
         <fieldset>
-          <legend>Timing</legend>
-          <label>Right read after (ms)<input id="gap" type="number" min="0" step="10" /></label>
-          <label class="check"><input id="sound" type="checkbox" /> Play the buzzer</label>
+          <legend data-t="timing">Timing</legend>
+          <label><span data-t="gap">Right read after (ms)</span><input id="gap" type="number" min="0" step="10" /></label>
+          <label class="check"><input id="sound" type="checkbox" /> <span data-t="sound">Play the buzzer</span></label>
         </fieldset>
       </div>
-      <button id="scan" type="button">Scan box</button>
+      <button id="scan" type="button" data-t="scan">Scan box</button>
       <p id="station-error" class="warn" role="alert"></p>
     </section>
 
     <section class="card" aria-labelledby="tag-h">
-      <h2 id="tag-h">2. Tag lab</h2>
-      <p class="muted">The project's own 96-bit tag layout, modelled on GS1 SGTIN-96 but not a certified GS1 encoding: header, a hash of the model, EU size, foot and a 48-bit serial.</p>
+      <h2 id="tag-h" data-t="tagHead">2. Tag lab</h2>
+      <p class="muted" data-t="tagHelp">The project's own 96-bit tag layout, modelled on GS1 SGTIN-96 but not a certified GS1 encoding: header, a hash of the model, EU size, foot and a 48-bit serial.</p>
       <div class="grid">
-        <label>Model (SKU)<input id="t-sku" type="text" value="RUN-100" /></label>
-        <label>EU size<input id="t-size" type="number" min="15" max="55" value="42" /></label>
-        <label>Foot<select id="t-side"><option value="L">Left</option><option value="R">Right</option></select></label>
-        <label>Serial<input id="t-serial" type="number" min="0" value="1000" /></label>
+        <label><span data-t="sku">Model (SKU)</span><input id="t-sku" type="text" value="RUN-100" /></label>
+        <label><span data-t="size">EU size</span><input id="t-size" type="number" min="15" max="55" value="42" /></label>
+        <label><span data-t="foot">Foot</span><select id="t-side"><option value="L" data-t="left">Left</option><option value="R" data-t="right">Right</option></select></label>
+        <label><span data-t="serial">Serial</span><input id="t-serial" type="number" min="0" value="1000" /></label>
       </div>
-      <div class="row"><button id="encode" type="button">Make tag</button><code id="epc-out" class="out"></code></div>
+      <div class="row"><button id="encode" type="button" data-t="makeTag">Make tag</button><code id="epc-out" class="out"></code></div>
       <div class="row">
-        <label class="inline">Read a tag<input id="epc-in" type="text" maxlength="24" spellcheck="false" placeholder="24 hex characters" /></label>
-        <button id="decode" type="button" class="ghost">Read</button>
+        <label class="inline"><span data-t="readTag">Read a tag</span><input id="epc-in" type="text" maxlength="24" spellcheck="false" placeholder="24 hex characters" /></label>
+        <button id="decode" type="button" class="ghost" data-t="read">Read</button>
       </div>
       <p id="decode-out" class="out"></p>
     </section>
 
     <section class="card" aria-labelledby="sh-h">
-      <h2 id="sh-h">3. Shelf count</h2>
-      <p class="muted">Paste one shoe per line as <code>location, model, size, foot</code>. You get sellable pairs and single shoes for each location, model and size.</p>
+      <h2 id="sh-h" data-t="shHead">3. Shelf count</h2>
+      <p class="muted" data-t="shHelp"></p>
       <textarea id="shelf" rows="7" spellcheck="false" aria-labelledby="sh-h"></textarea>
       <div class="row">
-        <button id="shelf-run" type="button">Count</button>
-        <button id="shelf-sample" type="button" class="ghost">Try a sample</button>
-        <button id="dl-csv" type="button" class="ghost" hidden>Download CSV</button>
+        <button id="shelf-run" type="button" data-t="count">Count</button>
+        <button id="shelf-sample" type="button" class="ghost" data-t="sample">Try a sample</button>
+        <button id="dl-csv" type="button" class="ghost" hidden data-t="csv">Download CSV</button>
       </div>
       <p id="shelf-summary" aria-live="polite"></p>
       <table id="shelf-table" hidden>
-        <thead><tr><th>Location</th><th>Model</th><th>EU</th><th>Left</th><th>Right</th><th>Pairs</th><th>Single</th></tr></thead>
+        <thead><tr id="cols"><th>Location</th><th>Model</th><th>EU</th><th>Left</th><th>Right</th><th>Pairs</th><th>Single</th></tr></thead>
         <tbody id="shelf-rows"></tbody>
       </table>
       <ul id="shelf-errors" class="warn"></ul>
     </section>
   </main>
-  <footer class="wrap"><p class="muted">Part of rfid-shoe-pair-tracker. A simulator only: it drives no reader hardware and sends nothing to a warehouse system. The signed WMS webhook needs a server and is not on this page.</p></footer>
+  <footer class="wrap"><p class="muted" data-t="footer">Part of rfid-shoe-pair-tracker. A simulator only: it drives no reader hardware and sends nothing to a warehouse system. The signed WMS webhook needs a server and is not on this page.</p></footer>
 </body>
 </html>

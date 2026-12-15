@@ -52,7 +52,7 @@ This repo is a **scaffold**: README + standard files, no implementation yet. If 
 
 ## Live simulator
 
-**https://rfid-shoe-pair-tracker.vercel.app** — a packing-station simulator that runs in the browser (no reader, nothing sent anywhere):
+**https://rfid-shoe-pair-tracker.vercel.app** — a packing-station simulator that runs in the browser (no reader, nothing sent anywhere), in Arabic, French and English with the choice remembered on your device:
 
 - **Packing station:** a box passes only if one left and one right shoe of the same model and size are read within 500 ms. Try the preset cases and turn on the buzzer.
 - **Tag lab:** make a 96-bit tag from model, size, foot and serial, or read one back. The layout is modelled on GS1 SGTIN-96 but is not a certified GS1 encoding.
