@@ -4,6 +4,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 ### Added
+- Browser tab icon and logo: a left and right shoe under a radio signal (`web/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192/512.png`), a web app manifest, and the logo beside the page title. `tests/web_icons.test.mjs` checks the links and files.
 - The simulator page is now in Arabic, French and English: a three-button language switcher, the whole page translated, right-to-left layout for Arabic, and the choice remembered on the device (`?lang=ar|fr|en` also works). Page text lives in `web/i18n.js`.
 - Station messages and engine errors are shown in the page language; the engine keeps its English reasons so it still matches Python, and `tests/web_i18n.test.mjs` checks that the English text rebuilt by the page equals the engine's reason for every case.
 
